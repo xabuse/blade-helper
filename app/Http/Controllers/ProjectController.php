@@ -3,9 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
-use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
 class ProjectController extends Controller
@@ -78,7 +76,17 @@ class ProjectController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        request()->validate([
+            'project-name' => ['required'],
+            'project-comment' => [],
+        ]);
+        $project = Project::findOrFail($id);
+        Gate::authorize('update', $project);
+        $project->update([
+            'name' => request('project-name'),
+            'comments' => request('project-comment'),
+        ]);
+        return response('name and comment saved', 200);
     }
 
     /**
